@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DR ESSAM CLINIC - Production</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+    font-family:'Cairo',Arial,sans-serif;
+    background:linear-gradient(180deg,#f0f9ff,#e0f2fe);
+    margin:0;
+    padding:6px;
+    color:#000;
+}
+
+#suggestBox{
+    position: fixed;   /* مهم مش absolute */
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 500px;
+    background: #fff;
+    z-index: 99999;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    border-radius: 12px;
+    display: none;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+h2{
+    text-align:center;
+    color:#000;
+    font-size:18px;
+    margin:6px 0;
+}
+
+/* DAYS */
+.day-btn{
+    width:100%;
+    margin:8px 0;
+    padding:12px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    background:linear-gradient(135deg,#fff,#f8fbff);
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+    font-size:14px;
+    font-weight:700;
+    text-align:right;
+    transition:.2s;
+}
+
+.edit {
+    background: #f59e0b;   /* برتقالي */
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.edit:hover {
+    background: #d97706;
+}
+.day-btn:hover{
+    transform:translateY(-1px);
+}
+
+.editing {
+    background: #fff7ed;
+    border-left: 4px solid #f59e0b;
+}
+.day-btn.booked{
+    background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+    border:2px solid #22c55e;
+}
+
+/* DAY */
+.day-block{
+    background:#fff;
+    margin:8px auto;
+    padding:10px;
+    border-radius:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.08);
+}
+
+.time{
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:6px;
+    color:#2c3e50;
+}
+
+/* ROW */
+.row{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    margin:4px 0;
+    padding:4px;
+    border-radius:8px;
+    background:#f8fafc;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:thin;
+}
+
+.row.locked{
+    background:#66bb6a;
+    opacity: 0.8;
+    filter: grayscale(20%);
+}
+
+.row.locked input{
+    background:transparent;
+    border:none;
+    color:#000;
+    font-weight:600;
+}
+.whatsapp {
+    background: #25D366;
+    color: white;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.flash-highlight{
+    animation: flashAnim 2s ease;
+}
+
+@keyframes flashAnim{
+    0%   { background: #facc15; }
+    50%  { background: #fde047; }
+    100% { background: transparent; }
+}
+
+.info{
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+
+    /* شكل احترافي */
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #fff;
+
+    font-size: 14px;
+    cursor: pointer;
+
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    transition: 0.2s;
+}
+
+.info:hover{
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+}
+.whatsapp i {
+    font-size: 18px;
+    color: white;
+}
+
+.whatsapp:hover {
+    background: #1ebe5d;
+    transform: scale(1.05);
+}
+
+.whatsapp:active {
+    transform: scale(0.95);
+}
+
+.whatsapp:hover {
+    background: #1ebe5d;
+}
+.row.editing{
+    background:#a7f3d0 !important;
+    border-left: 5px solid #059669;
+    box-shadow: 0 0 10px rgba(5,150,105,0.25);
+}
+
+.row.editing input{
+    background: transparent;
+}
+.row.locked button{
+    opacity:1;
+}/* كل المدخلات داخل المحجوز */
+.row.locked input{
+    background:transparent;
+    border:none;
+    color:#000;
+    font-weight:600;
+}
+
+/* الأزرار داخل المحجوز */
+.row.locked button{
+    opacity:1;
+}
+
+input{
+    flex:1;
+    min-width:55px;
+    max-width:90px;
+    padding:4px;
+    font-size:10px;
+    border-radius:5px;
+    border:1px solid #cbd5e1;
+    background:#fff;
+    outline:none;
+}
+
+input:focus{
+    border-color:#0ea5e9;
+}
+
+/* BUTTONS */
+button{
+    padding:4px 6px;
+    font-size:9px;
+    border-radius:5px;
+    border:none;
+    color:#fff;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+
+/* ===== الألوان ===== */
+.call { background:#0ea5e9; }
+.save { background:#10b981; }
+.delete { background:#ef4444; }
+
+/* زر الرجوع */
+.back{
+    background:#334155;
+    width:100%;
+    margin-bottom:8px;
+    padding:10px;
+    font-size:12px;
+}
+
+/* ===== الأيقونات الموحدة ===== */
+.call,
+.save,
+.delete,
+.edit,
+.whatsapp,
+.view,
+.info {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* واتساب */
+.whatsapp i {
+    font-size: 14px !important;
+}
+
+/* زر الإضافة الكبير (لو عندك main) */
+button.save.main {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+/* ===== Toast ===== */
+.toast{
+    position:fixed;
+    bottom:10px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#2ecc71;
+    color:#fff;
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:12px;
+    opacity:0;
+    transition:.3s;
+    z-index:9999;
+}
+
+.toast.show{
+    opacity:1;
+}
+
+/* ===== نتائج البحث ===== */
+.result-item{
+    background:#fff;
+    margin:4px 0;
+    padding:8px;
+    border-radius:8px;
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    font-size:12px;
+}
+
+/* ===== popup ===== */
+.popup{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+button.add-patient{
+    width: 100% !important;
+    padding: 10px 8px !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+
+    border-radius: 14px !important;
+
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+
+    border: none;
+    cursor: pointer;
+
+    box-shadow: 0 6px 14px rgba(16,185,129,0.35);
+    transition: 0.2s;
+}
+
+button.add-patient:hover{
+    transform: translateY(-3px);
+}
+
+.popup-content{
+    background:#fff;
+    padding:15px;
+    border-radius:12px;
+    width:90%;
+    max-width:400px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.close{
+    float:right;
+    cursor:pointer;
+    font-size:18px;
+}
+
+/* ===== Mobile ===== */
+@media (max-width:600px){
+
+    .row{
+        flex-wrap:nowrap;
+        overflow-x:auto;
+    }
+
+    input{
+        min-width:55px;
+        max-width:85px;
+        font-size:10px;
+    }
+.save.add-big{
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 12px;
+
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+
+    border: none;
+    cursor: pointer;
+
+    box-shadow: 0 4px 10px rgba(16,185,129,0.25);
+    transition: 0.2s;
+}
+
+.save.add-big:hover{
+    transform: translateY(-2px);
+}
+    .call,
+    .save,
+    .delete,
+    .edit,
+    .whatsapp,
+    .view,
+    .info {
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+    }
+}</style>
+</head>
+
+<body>
+<div id="popup" class="popup">
+    <div class="popup-content">
+        <span class="close" onclick="closePopup()">✖</span>
+        <div id="popupBody"></div>
+    </div>
+</div>
+<h2>🏥 DR ESSAM CLINIC</h2>
+
+<!-- البحث -->
+<div style="display:flex;justify-content:center;margin-bottom:10px">
+
+<div style="display:flex;gap:5px;align-items:center;width:100%;max-width:550px">
+
+<input id="searchInput"
+placeholder="🔍 بحث بالاسم أو الرقم"
+oninput="searchPatients()"
+style="flex:1;padding:14px;font-size:14px;border-radius:10px;border:1px solid #ccc">
+
+<button onclick="searchPatients()"
+style="padding:6px 10px;font-size:10px;background:#334155;color:#fff;border:none;border-radius:8px">
+بحث
+</button>
+
+<button onclick="window.open('https://exportpdfexcell.netlify.app/','_blank')"
+style="padding:6px 10px;font-size:10px;background:#10b981;color:#fff;border:none;border-radius:8px">
+📤 تصدير
+</button>
+
+</div>
+
+</div>
+
+<!-- النتائج -->
+<div id="searchResults" style="max-width:550px;margin:0 auto 10px auto;"></div>
+
+<div id="suggestBox"></div>
+<div id="daysList"></div>
+<div id="app" style="display:none;"></div>
+
+<div id="toast" class="toast">تم</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+   apiKey: "AIzaSyC4zX5hYh70VgMNht3Qds5yEQOpJ3DgBrU",
+  authDomain: "dr-essam-3f139.firebaseapp.com",
+  databaseURL: "https://dr-essam-3f139-default-rtdb.firebaseio.com",
+  projectId: "dr-essam-3f139",
+  storageBucket: "dr-essam-3f139.appspot.com",
+  messagingSenderId: "699692797239",
+  appId: "1:699692797239:web:ab2e36b1a707985d2bdeb2"
+});
+
+const db = firebase.database();
+
+const startHour = 12;
+const endHour = 20;
+const interval = 30;
+
+let currentDate = new Date();
+
+const allowedDays = [6,1,3];
+
+const dayNames = {
+0:"الأحد",
+1:"الاثنين",
+2:"الثلاثاء",
+3:"الأربعاء",
+4:"الخميس",
+5:"الجمعة",
+6:"السبت"
+};
+
+/* ===== Firebase ===== */
+
+function load(date){
+    return db.ref("days/"+date).once("value")
+    .then(s=>s.val() || {});
+}
+
+function save(date,data){
+    return db.ref("days/"+date).set(data);
+}
+
+function dateKey(d){
+    return d.getFullYear()+"-"+
+    String(d.getMonth()+1).padStart(2,'0')+"-"+
+    String(d.getDate()).padStart(2,'0');
+}
+
+/* ===== Calendar ===== */
+
+async function renderCalendar(){
+
+    let box = document.getElementById("daysList");
+    box.innerHTML = "";
+
+    let startDate = new Date("2026-06-17");
+let endDate = new Date("2026-12-31");
+
+    let temp = new Date(startDate);
+
+    let promises = [];
+
+    while(temp <= endDate){
+
+        let day = temp.getDay();
+
+        if(allowedDays.includes(day)){
+
+            let date = dateKey(temp);
+
+            promises.push(
+
+                load(date).then(data=>{
+
+                    let count = 0;
+
+                    for(let t in data){
+
+      for(let field in data[t]){
+
+    if(
+        field.startsWith("name") &&
+        data[t][field]
+    ){
+        count++;
+    }
+
+}
+
+                    }
+
+                    return {
+                        date,
+                        day,
+                        count
+                    };
+
+                })
+
+            );
+
+        }
+
+        temp.setDate(temp.getDate()+1);
+
+    }
+
+    let results = await Promise.all(promises);
+
+    results.forEach(item=>{
+
+        let btn = document.createElement("button");
+
+        btn.className = "day-btn";
+
+        if(item.count > 0){
+            btn.classList.add("booked");
+        }
+
+        btn.innerHTML = `
+        📅 <span style="color:#000;font-weight:800">${dayNames[item.day]}</span>
+        <br>
+        <span style="color:#000;font-weight:700">${item.date}</span>
+        <br>
+        <span style="color:#000;font-weight:700">👥 ${item.count}</span>
+        `;
+
+        btn.onclick = ()=>openDay(item.date);
+
+        box.appendChild(btn);
+
+    });
+
+}function changeMonth(step){
+    currentDate.setMonth(currentDate.getMonth()+step);
+    renderCalendar();
+}
+
+/* ===== Day Page ===== */
+
+async function openDay(date){
+
+    document.getElementById("daysList").style.display="none";
+    document.getElementById("app").style.display="block";
+
+    await renderDay(date);
+
+}
+
+function goBack(){
+
+    document.getElementById("app").style.display="none";
+    document.getElementById("daysList").style.display="block";
+
+    document.getElementById("searchResults").innerHTML="";
+
+    renderCalendar();
+
+}
+
+function toast(msg){
+
+    let t=document.getElementById("toast");
+
+    t.innerText=msg;
+    t.classList.add("show");
+
+    setTimeout(()=>{
+        t.classList.remove("show");
+    },2000);
+
+}
+function getPatientIndexes(slot){
+
+    let indexes = [];
+
+    for(let key in slot){
+
+        if(key.startsWith("name")){
+
+            let index = parseInt(key.replace("name",""));
+
+            if(!isNaN(index)){
+                indexes.push(index);
+            }
+
+        }
+
+    }
+
+    return indexes.length ? indexes.sort((a,b)=>a-b) : [];
+}
+/* ===== Render Day ===== */
+
+async function renderDay(date){
+
+    let data = await load(date);
+
+    let app = document.getElementById("app");
+
+    let d = new Date(date);
+
+    let days = [
+        "الأحد",
+        "الاثنين",
+        "الثلاثاء",
+        "الأربعاء",
+        "الخميس",
+        "الجمعة",
+        "السبت"
+    ];
+
+    let dayName = days[d.getDay()];
+
+    app.innerHTML = `
+    <button class="back" onclick="goBack()">⬅ رجوع</button>
+    <h2>${dayName} - ${date}</h2>
+    <div id="day"></div>
+    `;
+
+    let box = document.getElementById("day");
+
+    for(let h=startHour; h<=endHour; h++){
+
+        for(let m=0; m<60; m+=interval){
+
+            if(h===endHour && m>0) break;
+
+            let key = `${h}:${m}`;
+
+            let slot = data[key] || {};
+
+            let block = `
+            <div class="day-block">
+            <div class="time">
+            ⏰ ${h%12||12}:${String(m).padStart(2,'0')}
+ 
+     </div>
+            `;
+
+
+            let patients = getPatientIndexes(slot);
+
+if(patients.length===0){
+    patients=[1];
+}
+
+for(let n of patients){
+
+                let locked = slot["locked"+n];
+
+                block += `
+                <div class="row ${locked ? 'locked' : ''}"
+
+'${slot["name"+n] || ""}',
+'${slot["phone"+n] || ""}',
+'${slot["note"+n] || ""}',
+'⏰ ${h%12||12}:${String(m).padStart(2,'0')}'
+)">
+<div style="position:relative;flex:1">
+
+<input
+${locked ? 'readonly' : ''}
+id="${date}-${key}-${n}"
+value="${slot["name"+n] || ''}"
+placeholder="اسم"
+oninput="suggestPatients(this,'${date}','${key}',${n})">
+
+
+</div>
+                <input
+                ${locked ? 'readonly' : ''}
+                id="${date}-${key}-p${n}"
+                value="${slot["phone"+n] || ''}"
+                placeholder="هاتف">
+
+                <input
+                ${locked ? 'readonly' : ''}
+                id="${date}-${key}-n${n}"
+                value="${slot["note"+n] || ''}"
+                placeholder="ملاحظات">
+
+<button class="call"
+onclick="event.stopPropagation(); call('${date}-${key}-p${n}')">
+📞
+</button>
+<button class="edit"
+onclick="event.stopPropagation(); enableEdit('${date}','${key}',${n})">
+✏️
+</button>
+    <button class="whatsapp"
+    onclick="event.stopPropagation(); openWhatsApp('${slot["phone"+n] || ""}')">
+    <i class="fa-brands fa-whatsapp"></i>
+    </button>
+
+<button class="save"
+onclick="event.stopPropagation(); savePatient('${date}','${key}',${n})">
+💾
+</button>
+                <button class="delete"
+                onclick="event.stopPropagation(); deletePatient('${date}','${key}',${n})">
+                🗑
+<button class="info"
+onclick="event.stopPropagation(); openPopup(
+'${slot["name"+n] || ""}',
+'${slot["phone"+n] || ""}',
+'${slot["note"+n] || ""}',
+'⏰ ${h%12||12}:${String(m).padStart(2,'0')}'
+)">
+i
+</button>
+             
+                </div>
+                `;
+
+            }
+
+            block += `
+<button class="add-patient"
+onclick="addPatientRow('${date}','${key}')">
+➕ إضافة مريض
+</button>
+</div>`;
+
+            box.innerHTML += block;
+
+        }
+
+window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+}
+function toggleEdit(date, key, n){
+
+    let name = document.getElementById(`${date}-${key}-${n}`);
+    let phone = document.getElementById(`${date}-${key}-p${n}`);
+    let note = document.getElementById(`${date}-${key}-n${n}`);
+
+    let isLocked = name.hasAttribute("readonly");
+
+    if(isLocked){
+        name.removeAttribute("readonly");
+        phone.removeAttribute("readonly");
+        note.removeAttribute("readonly");
+    }else{
+        name.setAttribute("readonly", true);
+        phone.setAttribute("readonly", true);
+        note.setAttribute("readonly", true);
+    }
+}
+async function addPatientRow(date,key){
+
+    alert("تم الضغط على إضافة مريض");
+
+    let data = await load(date);
+
+    if(!data[key]){
+        data[key] = {};
+    }
+
+    let indexes = getPatientIndexes(data[key]);
+
+    let nextIndex =
+    indexes.length
+    ? Math.max(...indexes)+1
+    : 1;
+
+    data[key]["name"+nextIndex] = "";
+
+    await save(date,data);
+
+    renderDay(date);
+
+}
+/* ===== Actions ===== */
+
+
+function openWhatsApp(phone){
+
+    if(!phone) return;
+
+    // إزالة أي رموز غير أرقام
+    let clean = phone.replace(/\D/g,'');
+
+    // مصر مثال +20
+    let url = `https://wa.me/20${clean}`;
+
+    window.open(url, "_blank");
+}
+
+function call(id){
+
+    let phone = document.getElementById(id).value;
+
+    if(!phone){
+        alert("لا يوجد رقم");
+        return;
+    }
+
+    window.location.href = "tel:"+phone;
+
+}
+async function savePatient(date,key,n){
+
+let nameInput = document.getElementById(`${date}-${key}-${n}`);
+let phoneInput = document.getElementById(`${date}-${key}-p${n}`);
+let noteInput = document.getElementById(`${date}-${key}-n${n}`);
+
+// ❌ منع الحجز بدون اسم
+if(!nameInput.value.trim()){
+    alert("من فضلك اكتب اسم المريض أولاً");
+    nameInput.focus();
+    return;
+}
+
+let data=await load(date);
+if(!data[key]) data[key]={};
+
+data[key]["name"+n] =
+document.getElementById(`${date}-${key}-${n}`).value;
+data[key]["phone"+n]=document.getElementById(`${date}-${key}-p${n}`).value;
+data[key]["note"+n]=document.getElementById(`${date}-${key}-n${n}`).value;
+
+data[key]["locked"+n]=true;
+
+let patientName = nameInput.value.trim();
+let patientPhone = phoneInput.value.trim();
+
+if(patientName){
+
+    let patientsSnap =
+    await db.ref("patients")
+    .orderByChild("name")
+    .equalTo(patientName)
+    .once("value");
+
+    if(!patientsSnap.exists()){
+
+        await db.ref("patients").push({
+            name: patientName,
+            phone: patientPhone
+        });
+
+    }else{
+
+        let patientId =
+        Object.keys(patientsSnap.val())[0];
+
+        await db.ref("patients/"+patientId).update({
+            phone: patientPhone
+        });
+    }
+}
+
+await save(date,data);
+toast("تم الحجز 💾");
+await renderDay(date);
+}
+async function deletePatient(date,key,n){
+
+    if(!confirm("حذف بيانات المريض؟")){
+        return;
+    }
+
+let data=await load(date);
+
+if(data[key]){
+delete data[key]["name"+n];
+delete data[key]["phone"+n];
+delete data[key]["note"+n];
+delete data[key]["locked"+n];
+}
+
+await save(date,data);
+toast("تم الحذف 🗑");
+await renderDay(date);
+}
+function openSlot(date,key,n){
+
+renderDay(date);
+
+setTimeout(()=>{
+
+let el = document.getElementById(`${date}-${key}-${n}`);
+
+if(el){
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+    el.focus();
+}
+
+},300);
+}
+/* ===== Search ===== */
+
+function searchPatients(){
+
+    let text =
+    document.getElementById("searchInput")
+    .value
+    .trim()
+    .toLowerCase();
+
+    let box =
+    document.getElementById("searchResults");
+
+    if(!text){
+
+        box.innerHTML = "";
+
+        return;
+
+    }
+
+    db.ref("days").once("value").then(snapshot=>{
+
+        let allData = snapshot.val() || {};
+
+        let results = [];
+
+        for(let d in allData){
+
+            let data = allData[d];
+
+            for(let key in data){
+
+                let patients =
+                getPatientIndexes(data[key]);
+
+                for(let n of patients){
+
+                    let name =
+                    String(
+                    data[key]["name"+n] || ""
+                    ).toLowerCase();
+
+                    let phone =
+                    String(
+                    data[key]["phone"+n] || ""
+                    ).toLowerCase();
+
+                    if(
+name.startsWith(text) ||
+    phone.startsWith(text)
+
+                    ){
+
+                        results.push(`
+                        <div class="result-item"
+onclick="goToNearest('${d}','${data[key]["name"+n]}')"
+                        📅 ${d}
+                        ⏰ ${key}<br>
+
+                        👤 ${data[key]["name"+n] || ""}<br>
+
+                        📞 ${data[key]["phone"+n] || ""}
+
+                        </div>
+                        `);
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        box.innerHTML =
+        results.length
+        ? results.join("")
+        : "لا توجد نتائج";
+
+    });
+
+}
+
+async function goToNearest(date, name){
+
+    let result = await findNearestSlot(date, name);
+
+    if(result.key && result.n){
+
+        openDay(date);
+
+        setTimeout(()=>{
+
+            let el = document.getElementById(
+                `${date}-${result.key}-${result.n}`
+            );
+
+            if(el){
+
+                el.scrollIntoView({behavior:"smooth", block:"center"});
+                el.focus();
+
+                // 🔥 الفلاش
+                el.classList.add("flash-highlight");
+
+                setTimeout(()=>{
+                    el.classList.remove("flash-highlight");
+                }, 2000);
+            }
+
+        }, 400);
+
+    }else{
+        alert("لم يتم العثور على موعد للمريض");
+    }
+}
+
+  async function addPatientRow(date,key){
+
+    let data = await load(date);
+
+    if(!data[key]){
+        data[key] = {};
+    }
+
+    let indexes = getPatientIndexes(data[key]);
+
+    let nextIndex =
+    indexes.length
+    ? Math.max(...indexes)+1
+    : 1;
+
+    data[key]["name"+nextIndex] = "";
+
+    await save(date,data);
+
+    renderDay(date);
+
+
+}
+
+function enableEdit(date, key, n){
+
+    let name = document.getElementById(`${date}-${key}-${n}`);
+    let phone = document.getElementById(`${date}-${key}-p${n}`);
+    let note = document.getElementById(`${date}-${key}-n${n}`);
+
+    name.removeAttribute("readonly");
+    phone.removeAttribute("readonly");
+    note.removeAttribute("readonly");
+
+    name.focus();
+
+    name.parentElement.classList.add("editing");
+}
+function openPopup(name, phone, note, time){
+
+    // لو المستخدم داخل أي input → امنع البوب اب
+    let active = document.activeElement;
+
+    if(active && active.tagName === "INPUT"){
+        return;
+    }
+
+    let popup = document.getElementById("popup");
+    let body = document.getElementById("popupBody");
+
+    body.innerHTML = `
+        <h3>🕒 ${time}</h3>
+        <p><b>الاسم:</b> ${name || "—"}</p>
+        <p><b>الهاتف:</b> ${phone || "—"}</p>
+        <p><b>ملاحظات:</b> ${note || "—"}</p>
+    `;
+
+    popup.style.display = "flex";
+}
+
+function closePopup(){
+    document.getElementById("popup").style.display = "none";
+}
+function testClick() {
+    console.log("الزرار شغال");
+    alert("الزرار شغال");
+}
+
+
+function suggestPatients(input, date, key, n){
+
+    let text = input.value.trim().toLowerCase();
+
+    let box = document.getElementById("suggestBox");
+
+    if(!box) return;
+
+    if(!text){
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+    }
+
+    db.ref("days").once("value").then(snapshot=>{
+
+        let allData = snapshot.val() || {};
+        let found = [];
+        let html = "";
+
+        for(let d in allData){
+            for(let time in allData[d]){
+
+                let slot = allData[d][time];
+
+                for(let field in slot){
+
+                    if(field.startsWith("name")){
+
+                        let index = field.replace("name","");
+
+                        let name = String(slot["name"+index] || "");
+                        let phone = String(slot["phone"+index] || "");
+
+                        if(
+                            name &&
+                            name.toLowerCase().startsWith(text)
+                        ){
+
+                            let unique = name + "|" + phone;
+
+                            if(!found.includes(unique)){
+                                found.push(unique);
+
+                                let safeName = name.replace(/'/g,"\\'");
+                                let safePhone = phone.replace(/'/g,"\\'");
+
+                                html += `
+                                <div class="result-item"
+                                style="padding:8px;cursor:pointer"
+                                onclick="selectPatientSlot(
+                                    '${date}',
+                                    '${key}',
+                                    ${n},
+                                    '${safeName}',
+                                    '${safePhone}'
+                                )">
+
+                                    👤 ${name}
+                                    <br>
+                                    <small>📞 ${phone}</small>
+
+                                </div>
+                                `;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+if(!html){
+    box.innerHTML = "";
+    box.style.display = "none";
+    return;
+}
+
+box.innerHTML = html;
+box.style.display = "block";
+    });
+
+}
+function findNearestSlot(date, targetName){
+
+    return db.ref("days/"+date).once("value").then(snap=>{
+
+        let data = snap.val() || {};
+
+        let bestKey = null;
+        let bestN = null;
+
+        for(let key in data){
+
+            let slot = data[key];
+
+            for(let field in slot){
+
+                if(field.startsWith("name")){
+
+                    let n = field.replace("name","");
+
+                    let name = (slot["name"+n] || "").toLowerCase();
+
+                    if(name === targetName.toLowerCase()){
+
+                        bestKey = key;
+                        bestN = n;
+                        break;
+                    }
+                }
+            }
+
+            if(bestKey) break;
+        }
+
+        return {key: bestKey, n: bestN};
+    });
+}
+
+function selectPatientSlot(date, key, n, name, phone) {
+
+    document.getElementById(`${date}-${key}-${n}`).value = name;
+
+    document.getElementById(`${date}-${key}-p${n}`).value = phone;
+
+    // قفل suggestBox الجديد
+    let box = document.getElementById("suggestBox");
+    box.innerHTML = "";
+    box.style.display = "none";
+}
+
+
+renderCalendar();
+
+
+</script>
+<script src="export.js"></script>
+
+</body>
+</html>
+<script>
+
+db.ref('days').off('value');
+
+db.ref('days').on('value', ()=>{
+    renderCalendar();
+});
+
+document.addEventListener("DOMContentLoaded", ()=>{
+    renderCalendar();
+});

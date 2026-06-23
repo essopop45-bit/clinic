@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Clinic Pro System</title>
+
+<!-- Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<!-- PDF -->
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+</head>
+
+<body style="font-family:Arial;padding:20px;background:#f7f7f7">
+
+<div style="max-width:600px;margin:auto;background:white;padding:20px;border-radius:10px;">
+
+<h2 style="text-align:center">🏥 Clinic Export System PRO</h2>
+
+<input type="date" id="dateInput" style="width:100%;padding:10px;margin-bottom:10px"/>
+
+<button onclick="exportDay('excel')" style="width:48%;padding:10px;background:#2ecc71;color:white;border:none">
+Excel
+</button>
+
+<button onclick="exportDay('pdf')" style="width:48%;padding:10px;background:#3498db;color:white;border:none">
+PDF
+</button>
+
+</div>
+
+<script>
+
+// ================= Firebase =================
+const firebaseConfig = {
+    authDomain: "dr-essam-3f139.firebaseapp.com",
+    databaseURL: "https://dr-essam-3f139-default-rtdb.firebaseio.com",
+    projectId: "dr-essam-3f139"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+
+// ================= Time =================
+function convertTo12Hour(t){
+    if(!t) return "";
+    let [h,m] = t.split(":");
+    h = parseInt(h);
+    let p = h >= 12 ? "PM" : "AM";
+    h = h % 12;
+    if(h === 0) h = 12;
+    return `${h}:${m} ${p}`;
+}
+
+
+// ================= GET DATA =================
+function getRows(date){
+
+    return new Promise(resolve=>{
+
+        db.ref("days/" + date).once("value").then(snapshot=>{
+
+            let data = snapshot.val() || {};
+
+            let rows = [];
+            let serial = 1;
+
+            let keys = Object.keys(data).sort();
+
+            for(let key of keys){
+
+                let block = data[key];
+                let indexes = new Set();
+
+                Object.keys(block || {}).forEach(k=>{
+                    let m = k.match(/\d+/);
+                    if(m) indexes.add(m[0]);
+                });
+
+                for(let i of Array.from(indexes).sort((a,b)=>a-b)){
+
+                    let name = block["name"+i];
+
+                    if(name && name.trim() !== ""){
+
+                        rows.push([
+                            serial++,
+                            date,
+                            convertTo12Hour(key),
+                            name,
+                            block["phone"+i] || "",
+                            block["note"+i] || ""
+                        ]);
+                    }
+                }
+            }
+
+            resolve(rows);
+        });
+
+    });
+
+}
+
+
+// ================= EXCEL PRO =================
+function exportExcel(rows,date){
+
+    let ws = XLSX.utils.aoa_to_sheet([
+        [`🏥 Clinic Report - ${date}`],
+        [],
+        ["#", "Date", "Time", "Name", "Phone", "Note"],
+        ...rows
+    ]);
+
+    ws["!merges"] = [{ s:{r:0,c:0}, e:{r:0,c:5} }];
+
+    let widths = [];
+    rows.forEach(r=>{
+        r.forEach((v,i)=>{
+            let len = v ? v.toString().length : 10;
+            widths[i] = Math.max(widths[i]||10, len);
+        });
+    });
+
+    ws["!cols"] = widths.map(w=>({wch:w+3}));
+
+    let wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Report");
+
+    XLSX.writeFile(wb, `clinic-${date}.xlsx`);
+}
+
+
+// ================= PDF PRO =================
+function exportPDF(rows,date){
+
+    let container = document.createElement("div");
+
+    container.style.padding = "20px";
+    container.style.background = "white";
+    container.style.fontFamily = "Arial";
+
+    container.innerHTML = `
+        <h2 style="text-align:center;margin-bottom:10px">
+            🏥 Clinic Report
+        </h2>
+
+        <h4 style="text-align:center;margin-bottom:20px">
+            Date: ${date}
+        </h4>
+
+        <table style="
+            width:100%;
+            border-collapse:collapse;
+            direction:rtl;
+            text-align:center;
+            font-size:12px;
+        " border="1">
+
+            <thead style="background:#2c3e50;color:white">
+                <tr>
+                    <th>#</th>
+                    <th>التاريخ</th>
+                    <th>الموعد</th>
+                    <th>الاسم</th>
+                    <th>الهاتف</th>
+                    <th>الملاحظة</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                ${rows.map(r=>`
+                    <tr>
+                        <td>${r[0]}</td>
+                        <td>${r[1]}</td>
+                        <td>${r[2]}</td>
+                        <td>${r[3]}</td>
+                        <td>${r[4]}</td>
+                        <td>${r[5]}</td>
+                    </tr>
+                `).join("")}
+            </tbody>
+
+        </table>
+    `;
+
+    document.body.appendChild(container);
+
+    setTimeout(()=>{
+
+        html2canvas(container,{
+            scale:3,
+            useCORS:true
+        }).then(canvas=>{
+
+            const { jsPDF } = window.jspdf;
+
+            let doc = new jsPDF('p','mm','a4');
+
+            let pageWidth = doc.internal.pageSize.getWidth();
+
+            let imgWidth = pageWidth;
+            let imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+            let img = canvas.toDataURL("image/png");
+
+            doc.addImage(img,'PNG',0,0,imgWidth,imgHeight);
+
+            doc.save(`clinic-${date}.pdf`);
+
+            container.remove();
+
+        });
+
+    },300);
+
+}
+
+
+// ================= MAIN =================
+async function exportDay(type){
+
+    let date = document.getElementById("dateInput").value;
+
+    if(!date){
+        alert("اختر تاريخ");
+        return;
+    }
+
+    let rows = await getRows(date);
+
+    if(rows.length === 0){
+        alert("لا توجد بيانات");
+        return;
+    }
+
+    if(type === "excel") exportExcel(rows,date);
+    if(type === "pdf") exportPDF(rows,date);
+}
+
+</script>
+
+</body>
+</html>
